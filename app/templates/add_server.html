@@ -3,28 +3,56 @@
 {% block content %}
 <section class="card card-narrow">
   <h1>Add Linux server</h1>
-  <p class="muted">Connection is validated on save in a later phase.</p>
+  <p class="muted">
+    Remote hosts are checked over SSH before save. Connection details live in
+    <code>data/servers.json</code> (demo only).
+  </p>
+  <p class="flash flash-success" role="note">
+    <strong>This machine</strong> is already on the dashboard (local metrics, no SSH).
+    For <strong>localhost</strong> / <strong>127.0.0.1</strong>, only a display name is required; SSH fields are optional.
+  </p>
+  <p class="muted">
+    <strong>Note:</strong> The port in your browser (e.g. <code>5011</code>) is only how you open this website.
+    It is <em>not</em> the SSH port—leave SSH port at <code>22</code> for localhost (it is ignored for loopback hosts).
+  </p>
 
-  <form class="form" method="post" action="#">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <p class="flash flash-{{ category }}" role="alert">{{ message }}</p>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <form id="add-server-form" class="form" method="post" action="{{ url_for('main.add_server') }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
     <label for="display_name">Display name <span class="req">*</span></label>
-    <input id="display_name" name="display_name" type="text" required placeholder="e.g. Prod web 01" />
+    <input id="display_name" name="display_name" type="text" required maxlength="128" placeholder="e.g. Local lab" />
 
     <label for="hostname">Hostname or IP <span class="req">*</span></label>
-    <input id="hostname" name="hostname" type="text" required placeholder="10.0.0.5" />
+    <input id="hostname" name="hostname" type="text" required placeholder="localhost or 127.0.0.1" />
 
-    <label for="ssh_port">SSH port <span class="req">*</span></label>
-    <input id="ssh_port" name="ssh_port" type="number" value="22" min="1" max="65535" required />
+    <fieldset id="ssh-fieldset">
+      <legend class="muted">SSH (required for remote hosts only)</legend>
+      <label for="ssh_port">SSH port</label>
+      <input id="ssh_port" name="ssh_port" type="number" value="22" min="1" max="65535" />
 
-    <label for="ssh_username">SSH username <span class="req">*</span></label>
-    <input id="ssh_username" name="ssh_username" type="text" required autocomplete="username" />
+      <label for="ssh_username">SSH username</label>
+      <input id="ssh_username" name="ssh_username" type="text" autocomplete="username" />
 
-    <label for="ssh_password">SSH password <span class="req">*</span></label>
-    <input id="ssh_password" name="ssh_password" type="password" required autocomplete="new-password" />
+      <label for="ssh_password">SSH password</label>
+      <input id="ssh_password" name="ssh_password" type="password" autocomplete="new-password" />
+    </fieldset>
+
+    <p id="loopback-hint" class="muted" hidden>Loopback host — click Save; SSH is not used.</p>
 
     <div class="form-actions">
-      <button type="submit" class="btn btn-primary" disabled>Save (coming soon)</button>
+      <button type="submit" class="btn btn-primary" id="save-server-btn">Save</button>
       <a class="btn btn-ghost" href="{{ url_for('main.dashboard') }}">Cancel</a>
     </div>
   </form>
 </section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/add_server.js', v=static_v) }}"></script>
 {% endblock %}

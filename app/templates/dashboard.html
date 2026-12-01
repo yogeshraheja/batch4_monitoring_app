@@ -1,25 +1,54 @@
 {% extends "base.html" %}
 {% block title %}Dashboard — Server Monitoring{% endblock %}
+{% block body_class %}page-dashboard{% endblock %}
 {% block content %}
 <div class="page-header">
   <h1>Dashboard</h1>
   <a class="btn btn-secondary" href="{{ url_for('main.add_server') }}">Add server</a>
 </div>
 
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}
+    <p class="flash flash-{{ category }}">{{ message }}</p>
+  {% endfor %}
+{% endwith %}
+
 <div class="card-grid">
-  <article class="server-card status-up">
+  {% for server in servers %}
+  <article
+    class="server-card status-up"
+    data-metrics-url="{{ url_for('main.api_server_metrics', server_id=server.id) }}"
+  >
     <header class="server-card-header">
-      <h2><a href="{{ url_for('main.server_detail', server_id='local') }}">{{ this_machine.name }}</a></h2>
+      <h2>
+        <a href="{{ url_for('main.server_detail', server_id=server.id) }}">{{ server.display_name }}</a>
+      </h2>
       <span class="status-badge status-up">Up</span>
     </header>
+    <p class="server-error muted" hidden></p>
     <dl class="metric-list">
-      <div><dt>CPU</dt><dd>{{ this_machine.cpu }}%</dd></div>
-      <div><dt>Memory</dt><dd>{{ this_machine.memory }}%</dd></div>
-      <div><dt>Network in</dt><dd>{{ this_machine.net_in }}</dd></div>
-      <div><dt>Network out</dt><dd>{{ this_machine.net_out }}</dd></div>
+      <div><dt>CPU</dt><dd>—%</dd></div>
+      <div><dt>Memory</dt><dd>—%</dd></div>
+      <div><dt>Network in</dt><dd>—</dd></div>
+      <div><dt>Network out</dt><dd>—</dd></div>
     </dl>
+    {% if not server.is_local %}
+    <form class="card-remove" method="post" action="{{ url_for('main.remove_server', server_id=server.id) }}" onsubmit="return confirm('Remove this server from monitoring?');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <button type="submit" class="btn btn-ghost btn-sm">Remove</button>
+    </form>
+    {% endif %}
   </article>
+  {% endfor %}
 </div>
 
-<p class="empty-state muted">No remote servers yet. Use <strong>Add server</strong> when SSH inventory is wired up.</p>
+{% if servers|length <= 1 %}
+<p class="empty-state muted">No remote servers yet. Use <strong>Add server</strong> to add a Linux host.</p>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+  document.body.dataset.page = "dashboard";
+</script>
+<script src="{{ url_for('static', filename='js/metrics.js', v=static_v) }}"></script>
 {% endblock %}

@@ -241,6 +241,18 @@ dd {
   color: var(--muted);
 }
 
+.form fieldset {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin: 1rem 0 0;
+  padding: 0.75rem 1rem 1rem;
+}
+
+.form fieldset legend {
+  font-size: 0.85rem;
+  padding: 0 0.35rem;
+}
+
 .form-actions {
   display: flex;
   gap: 0.75rem;
@@ -328,6 +340,33 @@ dd {
   background: #fdecea;
   color: var(--status-error);
   border: 1px solid #f5c4c0;
+}
+
+.flash-success {
+  background: var(--status-up-bg);
+  color: var(--status-up);
+  border: 1px solid #b8e0c8;
+}
+
+.btn-sm {
+  font-size: 0.85rem;
+  padding: 0.25rem 0.5rem;
+}
+
+.card-remove {
+  margin-top: 0.75rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.server-error {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+}
+
+.metric-grid .sub {
+  font-size: 0.85rem;
+  margin-top: 0.15rem;
 }
 
 .nav-logout {

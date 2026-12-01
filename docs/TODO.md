@@ -99,27 +99,27 @@ Small, AI-friendly steps aligned with [requirements.md](./requirements.md). Run 
 
 ## Phase 3 — Local host metrics (read-only)
 
-- [ ] **3.1** `services/local_metrics.py`: read CPU %, memory %, memory used/total, network counters from `/proc` (or `psutil` if you add it—prefer stdlib for minimal deps).
+- [x] **3.1** `services/local_metrics.py`: read CPU %, memory %, memory used/total, network counters from `/proc` (or `psutil` if you add it—prefer stdlib for minimal deps).
   - **Security:** Read-only file access; no shell `os.system` for metrics.
   - **Docs:** Module docstring lists data sources.
   - **Verify:** Unit tests with mocked `/proc` snippets or integration on Linux.
 
-- [ ] **3.2** Listening ports: parse `/proc/net/tcp` (and udp if needed) into port, protocol, bind, process via `/proc/pid` when feasible.
+- [x] **3.2** Listening ports: parse `/proc/net/tcp` (and udp if needed) into port, protocol, bind, process via `/proc/pid` when feasible.
   - **Security:** Do not expose raw `/proc` paths to users—only sanitized table fields.
   - **Docs:** Note limitations (UDP, process name may be empty without root).
   - **Verify:** Test with fixture files.
 
-- [ ] **3.3** Network throughput: store previous counter sample in memory; on second poll (~5s apart) compute bytes/sec in and out.
+- [x] **3.3** Network throughput: store previous counter sample in memory; on second poll (~5s apart) compute bytes/sec in and out.
   - **Security:** In-memory only; no persistent network history (out of scope).
   - **Docs:** Document interval in README.
   - **Verify:** Test delta math with fake counters.
 
-- [ ] **3.4** JSON API (read-only): e.g. `GET /api/servers/local/metrics` and `.../ports` for AJAX refresh; session required.
+- [x] **3.4** JSON API (read-only): e.g. `GET /api/servers/local/metrics` and `.../ports` for AJAX refresh; session required.
   - **Security:** Same auth as pages; no open API without session.
   - **Docs:** Short API section in README or `docs/API.md`.
   - **Verify:** Tests return 401/302 when not logged in.
 
-- [ ] **3.5** Dashboard + detail UI: bind “This machine” card and detail page to API; `static/js/dashboard.js` poll every ~5s.
+- [x] **3.5** Dashboard + detail UI: bind “This machine” card and detail page to API; `static/js/dashboard.js` poll every ~5s.
   - **Security:** Fetch same-origin only; escape any dynamic HTML if not using text nodes.
   - **Docs:** Comment in JS for poll interval constant.
   - **Verify:** Acceptance: local metrics change on refresh (PRD §10).
@@ -128,32 +128,32 @@ Small, AI-friendly steps aligned with [requirements.md](./requirements.md). Run 
 
 ## Phase 4 — Server inventory (add / remove)
 
-- [ ] **4.1** Inventory file (e.g. `data/servers.json`): schema id, display_name, host, port, username, password; never log passwords.
+- [x] **4.1** Inventory file (e.g. `data/servers.json`): schema id, display_name, host, port, username, password; never log passwords.
   - **Security:** `0o600` file; validate host/port ranges; reject obviously invalid input.
   - **Docs:** JSON schema example in `docs/DATA.md`.
   - **Verify:** Round-trip load/save tests.
 
-- [ ] **4.2** Always inject synthetic “local” server entry in code (not in JSON); cannot be deleted.
+- [x] **4.2** Always inject synthetic “local” server entry in code (not in JSON); cannot be deleted.
   - **Security:** Local entry has no SSH password field.
   - **Docs:** PRD §6.4 behavior.
   - **Verify:** Remove API rejects local id.
 
-- [ ] **4.3** Add server form: validate required fields; on submit run SSH connectivity + metric probe before save.
+- [x] **4.3** Add server form: validate required fields; on submit run SSH connectivity + metric probe before save.
   - **Security:** Sanitize display names for XSS; cap SSH port 1–65535; timeout on SSH (e.g. 10s).
   - **Docs:** Form field table matches PRD §6.3.
   - **Verify:** Failed SSH does not add row; error shown.
 
-- [ ] **4.4** Remove server: confirmation UI; `POST` delete by id.
+- [x] **4.4** Remove server: confirmation UI; `POST` delete by id.
   - **Security:** CSRF on POST; confirm id exists and is not local.
   - **Docs:** Update user-facing README flows.
   - **Verify:** Acceptance remove test (PRD §10).
 
-- [ ] **4.5** Dashboard lists all servers with reachability placeholder until Phase 5 polling works.
+- [x] **4.5** Dashboard lists all servers with reachability placeholder until Phase 5 polling works.
   - **Security:** Do not render SSH passwords in HTML.
   - **Docs:** N/A.
   - **Verify:** Add/remove updates card list.
 
-- [ ] **4.6** Tests: inventory CRUD with tmpdir; mock SSH validator.
+- [x] **4.6** Tests: inventory CRUD with tmpdir; mock SSH validator.
   - **Security:** Fixture passwords like `test-password` only in tests.
   - **Docs:** `docs/TESTING.md` — inventory tests.
   - **Verify:** CI green.
@@ -162,22 +162,22 @@ Small, AI-friendly steps aligned with [requirements.md](./requirements.md). Run 
 
 ## Phase 5 — Remote metrics over SSH
 
-- [ ] **5.1** Add `paramiko` (or similar) to `requirements.txt`; `services/ssh_metrics.py` — connect with password, run read-only commands, close session.
+- [x] **5.1** Add `paramiko` (or similar) to `requirements.txt`; `services/ssh_metrics.py` — connect with password, run read-only commands, close session.
   - **Security:** `AutoAddPolicy` only acceptable for demo—document risk; disable agent forwarding; strict command allowlist.
   - **Docs:** List exact remote commands in `docs/SSH_COMMANDS.md`.
   - **Verify:** Integration test skipped in CI unless `SSH_TEST_HOST` secret optional (default skip).
 
-- [ ] **5.2** Per-host timeout and isolation: failure on one host does not block others (thread pool or async with timeouts).
+- [x] **5.2** Per-host timeout and isolation: failure on one host does not block others (thread pool or async with timeouts).
   - **Security:** No command injection—never interpolate user host into shell; use paramiko exec with fixed scripts.
   - **Docs:** Timeout values in README.
   - **Verify:** Test that slow host returns error card only.
 
-- [ ] **5.3** API routes per server id for metrics and ports; dashboard/detail JS selects endpoint by id.
+- [x] **5.3** API routes per server id for metrics and ports; dashboard/detail JS selects endpoint by id.
   - **Security:** Session required; server ids are opaque UUIDs, not path traversal.
   - **Docs:** Extend `docs/API.md`.
   - **Verify:** Mock SSH in unit tests.
 
-- [ ] **5.4** UI: show “unreachable” / error message on card; dashboard still loads other cards.
+- [x] **5.4** UI: show “unreachable” / error message on card; dashboard still loads other cards.
   - **Security:** Error messages user-safe (no stack traces to browser).
   - **Docs:** Match PRD §6.2.
   - **Verify:** Manual test with bad host.
@@ -186,22 +186,22 @@ Small, AI-friendly steps aligned with [requirements.md](./requirements.md). Run 
 
 ## Phase 6 — Polish, docs, and demo hardening
 
-- [ ] **6.1** Read-only guarantee: audit templates—no inputs on detail/metrics except navigation and admin forms (add/remove/logout).
+- [x] **6.1** Read-only guarantee: audit templates—no inputs on detail/metrics except navigation and admin forms (add/remove/logout).
   - **Security:** Quick pass: no debug mode in default run; `FLASK_DEBUG=0`.
   - **Docs:** PRD acceptance §10 checklist in README.
   - **Verify:** Walk acceptance list manually.
 
-- [ ] **6.2** `README.md` complete: install, run, sign-in, add server, limitations, security disclaimer for stored SSH passwords.
+- [x] **6.2** `README.md` complete: install, run, sign-in, add server, limitations, security disclaimer for stored SSH passwords.
   - **Security:** Prominent “local demo only” warning.
   - **Docs:** Link `requirements.md`, `TODO.md`, `TESTING.md`.
   - **Verify:** New developer can follow README only.
 
-- [ ] **6.3** CI: run `pytest` on every push; fail on test errors; cache pip if desired.
+- [x] **6.3** CI: run `pytest` on every push; fail on test errors; cache pip if desired.
   - **Security:** No secrets in CI logs; optional lint job non-blocking first.
   - **Docs:** Badge in README (optional).
   - **Verify:** Green pipeline.
 
-- [ ] **6.4** Optional: `Makefile` or `scripts/run.sh` — `venv`, `install`, `test`, `run` one-liners.
+- [x] **6.4** Optional: `Makefile` or `scripts/run.sh` — `venv`, `install`, `test`, `run` one-liners.
   - **Security:** Script does not echo passwords.
   - **Docs:** In README.
   - **Verify:** `./scripts/run.sh` starts app on localhost.

@@ -9,7 +9,7 @@ from functools import wraps
 from pathlib import Path
 from typing import TYPE_CHECKING, Callable, TypeVar
 
-from flask import flash, redirect, request, session, url_for
+from flask import flash, jsonify, redirect, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from app.config import auth_file_path, ensure_data_dir
@@ -68,6 +68,18 @@ def login_required(view: F) -> F:
     def wrapped(*args: object, **kwargs: object):
         if not session.get("logged_in"):
             return redirect(url_for("main.login", next=request.path))
+        return view(*args, **kwargs)
+
+    return wrapped  # type: ignore[return-value]
+
+
+def api_login_required(view: F) -> F:
+    """JSON API guard: 401 when there is no session."""
+
+    @wraps(view)
+    def wrapped(*args: object, **kwargs: object):
+        if not session.get("logged_in"):
+            return jsonify(error="unauthorized"), 401
         return view(*args, **kwargs)
 
     return wrapped  # type: ignore[return-value]
