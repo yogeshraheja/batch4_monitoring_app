@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Add server — Server Monitoring{% endblock %}
+{% block content %}
+<section class="card card-narrow">
+  <h1>Add Linux server</h1>
+  <p class="muted">Connection is validated on save in a later phase.</p>
+
+  <form class="form" method="post" action="#">
+    <label for="display_name">Display name <span class="req">*</span></label>
+    <input id="display_name" name="display_name" type="text" required placeholder="e.g. Prod web 01" />
+
+    <label for="hostname">Hostname or IP <span class="req">*</span></label>
+    <input id="hostname" name="hostname" type="text" required placeholder="10.0.0.5" />
+
+    <label for="ssh_port">SSH port <span class="req">*</span></label>
+    <input id="ssh_port" name="ssh_port" type="number" value="22" min="1" max="65535" required />
+
+    <label for="ssh_username">SSH username <span class="req">*</span></label>
+    <input id="ssh_username" name="ssh_username" type="text" required autocomplete="username" />
+
+    <label for="ssh_password">SSH password <span class="req">*</span></label>
+    <input id="ssh_password" name="ssh_password" type="password" required autocomplete="new-password" />
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" disabled>Save (coming soon)</button>
+      <a class="btn btn-ghost" href="{{ url_for('main.dashboard') }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

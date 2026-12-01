@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Sign in — Server Monitoring{% endblock %}
+{% block body_class %}page-landing{% endblock %}
+{% block content %}
+<section class="card card-narrow landing-card">
+  <h1>Sign in</h1>
+  <p class="muted">Demo only: default <code>admin</code> / <code>admin</code> on first run. Not for production.</p>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <ul class="flash-list">
+        {% for category, message in messages %}
+          <li class="flash flash-{{ category }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
+
+  <form class="form" method="post" action="{{ url_for('main.login') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+    <label for="username">Username</label>
+    <input id="username" name="username" type="text" value="{{ username }}" autocomplete="username" required />
+
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required />
+
+    <button type="submit" class="btn btn-primary">Sign in</button>
+  </form>
+</section>
+{% endblock %}

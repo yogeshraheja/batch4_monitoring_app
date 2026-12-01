@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Server Monitoring{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Dashboard</h1>
+  <a class="btn btn-secondary" href="{{ url_for('main.add_server') }}">Add server</a>
+</div>
+
+<div class="card-grid">
+  <article class="server-card status-up">
+    <header class="server-card-header">
+      <h2><a href="{{ url_for('main.server_detail', server_id='local') }}">{{ this_machine.name }}</a></h2>
+      <span class="status-badge status-up">Up</span>
+    </header>
+    <dl class="metric-list">
+      <div><dt>CPU</dt><dd>{{ this_machine.cpu }}%</dd></div>
+      <div><dt>Memory</dt><dd>{{ this_machine.memory }}%</dd></div>
+      <div><dt>Network in</dt><dd>{{ this_machine.net_in }}</dd></div>
+      <div><dt>Network out</dt><dd>{{ this_machine.net_out }}</dd></div>
+    </dl>
+  </article>
+</div>
+
+<p class="empty-state muted">No remote servers yet. Use <strong>Add server</strong> when SSH inventory is wired up.</p>
+{% endblock %}

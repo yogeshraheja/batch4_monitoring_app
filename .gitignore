@@ -1,0 +1,21 @@
+# Virtual environments (local Python installs; not part of the app source)
+.venv/
+venv/
+env/
+
+# Bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Environment and secrets — never commit credentials or session keys
+.env
+.env.*
+
+# Local runtime data: admin config (password hashes), server inventory, SSH secrets.
+# These paths are created on first run beside the app; they must stay on the host only.
+data/
+instance/

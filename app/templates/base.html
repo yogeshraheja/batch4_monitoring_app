@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}Server Monitoring{% endblock %}</title>
+    {# Child templates extend this file and fill {% block content %}. #}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=static_v) }}" />
+  </head>
+  <body class="{% block body_class %}{% endblock %}">
+    <header class="site-header">
+      <div class="brand">Demo Server Monitoring</div>
+      {% if logged_in %}
+      <nav class="site-nav" aria-label="Main">
+        <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('main.add_server') }}">Add server</a>
+        <form class="nav-logout" method="post" action="{{ url_for('main.logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <button type="submit" class="btn btn-ghost">Sign out</button>
+        </form>
+      </nav>
+      {% endif %}
+    </header>
+    <main class="site-main">
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>
