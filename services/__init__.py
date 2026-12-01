@@ -1,0 +1,1 @@
+"""Metric collection and server inventory (read-only monitoring)."""

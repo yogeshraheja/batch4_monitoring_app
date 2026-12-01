@@ -1,25 +1,27 @@
 {% extends "base.html" %}
 {% block title %}{{ server_name }} — Server Monitoring{% endblock %}
+{% block body_class %}page-detail{% endblock %}
 {% block content %}
 <p class="breadcrumb"><a href="{{ url_for('main.dashboard') }}">Dashboard</a> / {{ server_name }}</p>
 
 <div class="page-header">
   <h1>{{ server_name }}</h1>
-  <span class="status-badge status-{{ status }}">{{ status | capitalize }}</span>
+  <span id="detail-status" class="status-badge status-up">Up</span>
 </div>
+<p id="detail-error" class="flash flash-error" hidden></p>
 
 <section class="card">
-  <h2>Metrics (placeholder)</h2>
+  <h2>Metrics</h2>
   <dl class="metric-grid">
-    <div><dt>CPU</dt><dd>—%</dd></div>
-    <div><dt>Memory used</dt><dd>— / —</dd></div>
-    <div><dt>Network in</dt><dd>—</dd></div>
-    <div><dt>Network out</dt><dd>—</dd></div>
+    <div><dt>CPU</dt><dd id="detail-cpu">—%</dd></div>
+    <div><dt>Memory</dt><dd id="detail-memory">— / —</dd><dd class="muted sub" id="detail-memory-pct"></dd></div>
+    <div><dt>Network in</dt><dd id="detail-net-in">—</dd></div>
+    <div><dt>Network out</dt><dd id="detail-net-out">—</dd></div>
   </dl>
 </section>
 
 <section class="card">
-  <h2>Listening ports (placeholder)</h2>
+  <h2>Listening ports</h2>
   <table class="data-table">
     <thead>
       <tr>
@@ -29,11 +31,18 @@
         <th>Process</th>
       </tr>
     </thead>
-    <tbody>
+    <tbody id="ports-tbody">
       <tr>
-        <td colspan="4" class="muted">No port data yet.</td>
+        <td colspan="4" class="muted">Loading…</td>
       </tr>
     </tbody>
   </table>
 </section>
+{% endblock %}
+{% block scripts %}
+<script>
+  document.body.dataset.page = "server-detail";
+  document.body.dataset.serverId = {{ server_id | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/metrics.js', v=static_v) }}"></script>
 {% endblock %}

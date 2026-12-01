@@ -9,21 +9,26 @@ pip install -r requirements.txt
 pytest
 ```
 
-Continuous integration runs the same command on each push and pull request.
+CI runs the same on each push and pull request.
 
 ## Layout
 
 | File | Purpose |
 | --- | --- |
 | `tests/conftest.py` | Flask app with `TESTING=True`, isolated `tmp_path` for `data/` |
-| `tests/test_health.py` | Public `/health` and authenticated dashboard smoke |
-| `tests/test_auth.py` | Login, logout, protected routes, auth file bootstrap |
+| `tests/test_health.py` | `/health` and dashboard smoke |
+| `tests/test_auth.py` | Login, logout, protected routes, auth bootstrap |
+| `tests/test_local_metrics.py` | `/proc` parsers, CPU/net deltas (fixtures) |
+| `tests/test_inventory.py` | Inventory CRUD in `tmpdir` |
+| `tests/test_api.py` | JSON API auth + add/remove with mocked SSH |
+| `tests/test_ssh_metrics.py` | SSH probe with mocked Paramiko |
 | `tests/test_import.py` | Package import smoke |
 
 ## What is mocked or isolated
 
-- **No real secrets:** tests use a fixed `SECRET_KEY` and a temporary directory for `auth.json`.
-- **No network or SSH:** auth and routes are exercised with the Flask test client only.
-- **Auth bootstrap:** `DATA_DIR` and `AUTH_FILE` point at pytest `tmp_path` so the repo `data/` folder is never touched.
+- **No real secrets in assertions:** fixed `SECRET_KEY`, demo passwords only in tests.
+- **No live SSH in CI:** `validate_ssh_server` / Paramiko mocked; optional live test only if you set `SSH_TEST_HOST` locally (not wired in CI by default).
+- **`/proc` fixtures:** under `tests/fixtures/proc/` for unit tests.
+- **Auth bootstrap:** `DATA_DIR` points at pytest `tmp_path`.
 
-Brute-force delay on failed login is disabled when `TESTING=True` so unit tests stay fast.
+Brute-force delay on failed login is off when `TESTING=True`.

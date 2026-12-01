@@ -8,7 +8,7 @@ from app.auth import register_auth_context
 from app.config import resolve_secret_key
 from app.routes import bootstrap_runtime_files, bp
 
-__version__ = "0.2.0"
+__version__ = "0.6.0"
 
 
 def create_app(test_config: dict | None = None) -> Flask:
